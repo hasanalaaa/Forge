@@ -1,0 +1,72 @@
+name: Forge CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: forge
+          POSTGRES_PASSWORD: forgepassword
+          POSTGRES_DB: forge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: forge/pnpm-lock.yaml
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: forge
+
+      - name: Generate Prisma Client
+        run: pnpm prisma generate
+        working-directory: forge
+        env:
+          DATABASE_URL: postgresql://forge:forgepassword@localhost:5432/forge_test
+
+      - name: Lint Code
+        run: pnpm lint
+        working-directory: forge
+
+      - name: Type Check
+        run: pnpm type-check
+        working-directory: forge
+
+      - name: Run Unit Tests
+        run: pnpm test
+        working-directory: forge
+        env:
+          DATABASE_URL: postgresql://forge:forgepassword@localhost:5432/forge_test
+
+      - name: Build Application
+        run: pnpm build
+        working-directory: forge
+        env:
+          DATABASE_URL: postgresql://forge:forgepassword@localhost:5432/forge_test

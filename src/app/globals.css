@@ -1,0 +1,457 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FORGE — "Obsidian Intelligence" Design System
+   A premium dark-first aesthetic with electric violet as primary accent.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── DARK MODE (DEFAULT) ──────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  /* Backgrounds */
+  --bg-base: #0A0A0F;
+  --bg-surface: #111118;
+  --bg-elevated: #18181F;
+  --bg-overlay: #1E1E28;
+
+  /* RGB triplets for rgba() usage */
+  --bg-elevated-rgb: 24, 24, 31;
+  --border-default-rgb: 42, 42, 61;
+  --bg-base-rgb: 10, 10, 15;
+
+  /* Borders */
+  --border-subtle: #1F1F2E;
+  --border-default: #2A2A3D;
+  --border-strong: #3D3D5C;
+
+  /* Text */
+  --text-primary: #F0F0FF;
+  --text-secondary: #9898B8;
+  --text-tertiary: #5A5A7A;
+  --text-inverse: #0A0A0F;
+
+  /* Accent — Violet */
+  --accent-primary: #7C3AED;
+  --accent-hover: #6D28D9;
+  --accent-subtle: #2D1B69;
+  --accent-glow: rgba(124, 58, 237, 0.4);
+  --accent-electric: #A78BFA;
+
+  /* Secondary accents */
+  --accent-secondary: #06B6D4;
+  --accent-tertiary: #10B981;
+
+  /* Semantic colors */
+  --destructive: #EF4444;
+  --destructive-subtle: rgba(239, 68, 68, 0.15);
+  --warning: #F59E0B;
+  --warning-subtle: rgba(245, 158, 11, 0.15);
+  --info: #3B82F6;
+  --info-subtle: rgba(59, 130, 246, 0.15);
+  --success: #10B981;
+  --success-subtle: rgba(16, 185, 129, 0.15);
+
+  /* Gradients */
+  --gradient-hero: linear-gradient(135deg, #7C3AED 0%, #06B6D4 50%, #10B981 100%);
+  --gradient-card: linear-gradient(145deg, #18181F 0%, #1E1E28 100%);
+  --gradient-glow: radial-gradient(ellipse at 50% 0%, rgba(124, 58, 237, 0.15) 0%, transparent 70%);
+  --gradient-shimmer: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.04) 50%, transparent 100%);
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-elevated: 0 10px 40px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-modal: 0 25px 80px rgba(0, 0, 0, 0.7), 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-glow-accent: 0 0 30px var(--accent-glow), 0 0 60px rgba(124, 58, 237, 0.15);
+  --shadow-glow-cyan: 0 0 20px rgba(6, 182, 212, 0.3);
+  --shadow-glow-green: 0 0 20px rgba(16, 185, 129, 0.3);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  /* Spacing & Layout */
+  --sidebar-width: 240px;
+  --topnav-height: 56px;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+}
+
+/* ─── LIGHT MODE ───────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-base: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F4F4F8;
+  --bg-overlay: #EEEEF4;
+
+  --bg-elevated-rgb: 244, 244, 248;
+  --border-default-rgb: 212, 212, 224;
+  --bg-base-rgb: 250, 250, 250;
+
+  --border-subtle: #E8E8F0;
+  --border-default: #D4D4E0;
+  --border-strong: #A0A0BC;
+
+  --text-primary: #0F0F1A;
+  --text-secondary: #4A4A6A;
+  --text-tertiary: #8888A8;
+  --text-inverse: #FAFAFA;
+
+  --accent-primary: #7C3AED;
+  --accent-hover: #6D28D9;
+  --accent-subtle: #EDE9FE;
+  --accent-glow: rgba(124, 58, 237, 0.2);
+  --accent-electric: #6D28D9;
+
+  --accent-secondary: #0891B2;
+  --accent-tertiary: #059669;
+
+  --destructive: #DC2626;
+  --destructive-subtle: rgba(220, 38, 38, 0.1);
+  --warning: #D97706;
+  --warning-subtle: rgba(217, 119, 6, 0.1);
+  --info: #2563EB;
+  --info-subtle: rgba(37, 99, 235, 0.1);
+  --success: #059669;
+  --success-subtle: rgba(5, 150, 105, 0.1);
+
+  --gradient-hero: linear-gradient(135deg, #7C3AED 0%, #0891B2 50%, #059669 100%);
+  --gradient-card: linear-gradient(145deg, #FFFFFF 0%, #F4F4F8 100%);
+  --gradient-glow: radial-gradient(ellipse at 50% 0%, rgba(124, 58, 237, 0.08) 0%, transparent 70%);
+  --gradient-shimmer: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.04) 50%, transparent 100%);
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-elevated: 0 10px 40px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-modal: 0 25px 80px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(0, 0, 0, 0.1);
+  --shadow-glow-accent: 0 0 30px var(--accent-glow), 0 0 60px rgba(124, 58, 237, 0.08);
+  --shadow-glow-cyan: 0 0 20px rgba(8, 145, 178, 0.2);
+  --shadow-glow-green: 0 0 20px rgba(5, 150, 105, 0.2);
+  --shadow-inset: inset 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+/* ─── TAILWIND V4 THEME TOKENS ─────────────────────────────────────────── */
+@theme inline {
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-overlay: var(--bg-overlay);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-inverse: var(--text-inverse);
+
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-glow: var(--accent-glow);
+  --color-accent-electric: var(--accent-electric);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-tertiary: var(--accent-tertiary);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-elevated: var(--shadow-elevated);
+  --shadow-modal: var(--shadow-modal);
+  --shadow-glow-accent: var(--shadow-glow-accent);
+  --shadow-glow-cyan: var(--shadow-glow-cyan);
+  --shadow-glow-green: var(--shadow-glow-green);
+  --shadow-inset: var(--shadow-inset);
+
+  /* Custom text sizes */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 0.875rem;
+}
+
+/* ─── BASE LAYER ───────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  border-color: var(--border-default);
+}
+
+html {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  min-height: 100dvh;
+}
+
+/* ─── SELECTION ────────────────────────────────────────────────────────── */
+::selection {
+  background-color: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+/* ─── SCROLLBAR ────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-default);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--border-strong);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-default) transparent;
+}
+
+/* ─── FOCUS RINGS ──────────────────────────────────────────────────────── */
+.focus-ring {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+/* ─── GLASSMORPHISM ────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(var(--bg-elevated-rgb), 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(var(--border-default-rgb), 0.5);
+}
+
+.glass-strong {
+  background: rgba(var(--bg-elevated-rgb), 0.85);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(var(--border-default-rgb), 0.6);
+}
+
+/* ─── ANIMATIONS ───────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ─── ANIMATION UTILITIES ──────────────────────────────────────────────── */
+.animate-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.animate-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-shimmer);
+  animation: shimmer 2s infinite;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+.animate-slide-in {
+  animation: slide-in-right 0.3s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* ─── GRADIENT TEXT ────────────────────────────────────────────────────── */
+.gradient-text {
+  background: var(--gradient-hero);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ─── GLOW EFFECTS ─────────────────────────────────────────────────────── */
+.glow-accent {
+  box-shadow: var(--shadow-glow-accent);
+}
+
+.glow-cyan {
+  box-shadow: var(--shadow-glow-cyan);
+}
+
+.glow-green {
+  box-shadow: var(--shadow-glow-green);
+}
+
+/* ─── CARD HOVER EFFECT ────────────────────────────────────────────────── */
+.card-hover {
+  transition: all 200ms ease;
+}
+
+.card-hover:hover {
+  box-shadow: var(--shadow-elevated);
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+/* ─── NAV ITEM ACTIVE INDICATOR ────────────────────────────────────────── */
+.nav-item {
+  position: relative;
+  transition: all 150ms ease;
+}
+
+.nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0);
+  width: 3px;
+  height: 24px;
+  background: var(--accent-primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: transform 200ms ease;
+}
+
+.nav-item:hover::before,
+.nav-item[data-active="true"]::before {
+  transform: translateY(-50%) scaleY(1);
+}
+
+.nav-item[data-active="true"] {
+  color: var(--text-primary);
+  background-color: var(--accent-subtle);
+}
+
+/* ─── STREAMING CURSOR ─────────────────────────────────────────────────── */
+.streaming-cursor::after {
+  content: "▊";
+  display: inline-block;
+  color: var(--accent-primary);
+  animation: pulse-glow 1s ease-in-out infinite;
+  margin-left: 1px;
+}
+
+/* ─── LOADING DOTS ─────────────────────────────────────────────────────── */
+@keyframes loading-dot {
+  0%, 80%, 100% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.loading-dots span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+  animation: loading-dot 1.4s ease-in-out infinite both;
+}
+
+.loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+.loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+.loading-dots span:nth-child(3) { animation-delay: 0s; }

@@ -1,0 +1,482 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// AUTH models
+// ─────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts             Account[]
+  sessions             Session[]
+  workspaceMemberships WorkspaceMember[]
+  apiKeys              ApiKey[]
+  ownedWorkspaces      Workspace[]
+  notifications        Notification[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum LLMProviderEnum {
+  OPENAI
+  ANTHROPIC
+  GOOGLE
+  MISTRAL
+  GROQ
+  COHERE
+  TOGETHER
+  OLLAMA
+}
+
+enum WorkspacePlan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum WorkspaceRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+enum TraceStatus {
+  RUNNING
+  COMPLETED
+  ERROR
+  CANCELLED
+}
+
+enum EvalRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum JudgeType {
+  EXACT_MATCH
+  CONTAINS
+  REGEX
+  JSON_SCHEMA
+  LLM_JUDGE
+  SEMANTIC_SIMILARITY
+  BLEU
+  ROUGE
+  LATENCY_THRESHOLD
+  COST_THRESHOLD
+}
+
+enum ABTestStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  CANCELLED
+}
+
+enum WebhookEvent {
+  EVAL_RUN_COMPLETED
+  EVAL_RUN_FAILED
+  BUDGET_ALERT
+  PROMPT_UPDATED
+}
+
+enum NotificationType {
+  EVAL_COMPLETE
+  EVAL_FAILED
+  BUDGET_ALERT
+  WORKSPACE_INVITE
+  PROMPT_SHARED
+}
+
+// ─────────────────────────────────────────────
+// API Keys for LLM providers
+// ─────────────────────────────────────────────
+
+model ApiKey {
+  id         String          @id @default(cuid())
+  userId     String
+  name       String
+  keyHash    String          @unique
+  keyPrefix  String
+  provider   LLMProviderEnum
+  createdAt  DateTime        @default(now())
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────
+// WORKSPACE models
+// ─────────────────────────────────────────────
+
+model Workspace {
+  id                   String        @id @default(cuid())
+  name                 String
+  slug                 String        @unique
+  description          String?
+  logoUrl              String?
+  plan                 WorkspacePlan @default(FREE)
+  ownerId              String
+  monthlyBudget        Float?        @default(0)
+  currentSpend         Float         @default(0)
+  budgetAlertThreshold Float?        @default(80)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  owner         User                @relation(fields: [ownerId], references: [id])
+  members       WorkspaceMember[]
+  invites       WorkspaceInvite[]
+  prompts       Prompt[]
+  traces        Trace[]
+  evalSuites    EvalSuite[]
+  abTests       ABTest[]
+  webhooks      Webhook[]
+  tokens        WorkspaceToken[]
+  notifications Notification[]
+
+  @@index([ownerId])
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(VIEWER)
+  joinedAt    DateTime      @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+}
+
+model WorkspaceInvite {
+  id          String        @id @default(cuid())
+  workspaceId String
+  email       String
+  role        WorkspaceRole @default(VIEWER)
+  status      InviteStatus  @default(PENDING)
+  invitedBy   String
+  createdAt   DateTime      @default(now())
+  expiresAt   DateTime
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([email])
+}
+
+model WorkspaceToken {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String
+  tokenHash   String    @unique
+  tokenPrefix String
+  createdAt   DateTime  @default(now())
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+// ─────────────────────────────────────────────
+// PROMPT models
+// ─────────────────────────────────────────────
+
+model Prompt {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  tags        String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  versions  PromptVersion[]
+  traces    Trace[]
+
+  @@index([workspaceId])
+}
+
+model PromptVersion {
+  id            String   @id @default(cuid())
+  promptId      String
+  version       Int
+  systemPrompt  String?  @db.Text
+  userPrompt    String   @db.Text
+  templateVars  Json?    @default("{}")
+  commitMessage String?
+  createdAt     DateTime @default(now())
+
+  prompt            Prompt    @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  tracesAsVersionA  Trace[]   @relation("TracePromptVersion")
+  evalRunsAsVersion EvalRun[] @relation("EvalRunPromptVersion")
+  abTestsAsA        ABTest[]  @relation("ABTestVersionA")
+  abTestsAsB        ABTest[]  @relation("ABTestVersionB")
+
+  @@unique([promptId, version])
+  @@index([promptId])
+}
+
+// ─────────────────────────────────────────────
+// TRACE models
+// ─────────────────────────────────────────────
+
+model Trace {
+  id               String          @id @default(cuid())
+  workspaceId      String
+  promptId         String?
+  promptVersionId  String?
+  provider         LLMProviderEnum
+  model            String
+  status           TraceStatus     @default(RUNNING)
+  requestPayload   Json
+  responseText     String?         @db.Text
+  errorMessage     String?
+  promptTokens     Int?            @default(0)
+  completionTokens Int?            @default(0)
+  totalTokens      Int?            @default(0)
+  latencyMs        Int?
+  estimatedCost    Float?          @default(0)
+  temperature      Float?          @default(1)
+  maxTokens        Int?
+  metadata         Json?           @default("{}")
+  createdAt        DateTime        @default(now())
+  completedAt      DateTime?
+
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  prompt        Prompt?        @relation(fields: [promptId], references: [id], onDelete: SetNull)
+  promptVersion PromptVersion? @relation("TracePromptVersion", fields: [promptVersionId], references: [id], onDelete: SetNull)
+  evalResults   EvalResult[]
+
+  @@index([workspaceId])
+  @@index([promptId])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────
+// EVALUATION models
+// ─────────────────────────────────────────────
+
+model EvalSuite {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  datasetUrl  String?
+  datasetRows Json?    @default("[]")
+  judges      Json     @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  runs      EvalRun[]
+
+  @@index([workspaceId])
+}
+
+model EvalRun {
+  id              String        @id @default(cuid())
+  suiteId         String
+  promptVersionId String?
+  status          EvalRunStatus @default(PENDING)
+  totalCases      Int           @default(0)
+  passedCases     Int           @default(0)
+  failedCases     Int           @default(0)
+  progress        Float         @default(0)
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime      @default(now())
+
+  suite         EvalSuite      @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+  promptVersion PromptVersion? @relation("EvalRunPromptVersion", fields: [promptVersionId], references: [id], onDelete: SetNull)
+  results       EvalResult[]
+
+  @@index([suiteId])
+}
+
+model EvalResult {
+  id          String    @id @default(cuid())
+  runId       String
+  traceId     String?
+  input       Json
+  expected    String?   @db.Text
+  actual      String?   @db.Text
+  passed      Boolean
+  scores      Json?     @default("{}")
+  judgeType   JudgeType
+  judgeOutput Json?     @default("{}")
+  latencyMs   Int?
+  createdAt   DateTime  @default(now())
+
+  run   EvalRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  trace Trace?  @relation(fields: [traceId], references: [id], onDelete: SetNull)
+
+  @@index([runId])
+}
+
+// ─────────────────────────────────────────────
+// A/B TESTING
+// ─────────────────────────────────────────────
+
+model ABTest {
+  id          String       @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  versionAId  String
+  versionBId  String
+  datasetRows Json?        @default("[]")
+  status      ABTestStatus @default(PENDING)
+  resultsA    Json?        @default("{}")
+  resultsB    Json?        @default("{}")
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  versionA  PromptVersion @relation("ABTestVersionA", fields: [versionAId], references: [id])
+  versionB  PromptVersion @relation("ABTestVersionB", fields: [versionBId], references: [id])
+
+  @@index([workspaceId])
+}
+
+// ─────────────────────────────────────────────
+// WEBHOOKS
+// ─────────────────────────────────────────────
+
+model Webhook {
+  id          String         @id @default(cuid())
+  workspaceId String
+  url         String
+  secret      String?
+  events      WebhookEvent[]
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  workspace  Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@index([workspaceId])
+}
+
+model WebhookDelivery {
+  id         String       @id @default(cuid())
+  webhookId  String
+  event      WebhookEvent
+  payload    Json
+  statusCode Int?
+  response   String?      @db.Text
+  success    Boolean      @default(false)
+  attempts   Int          @default(0)
+  createdAt  DateTime     @default(now())
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId])
+}
+
+// ─────────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────────
+
+model Notification {
+  id          String           @id @default(cuid())
+  userId      String
+  workspaceId String?
+  type        NotificationType
+  title       String
+  message     String
+  isRead      Boolean          @default(false)
+  metadata    Json?            @default("{}")
+  createdAt   DateTime         @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([workspaceId])
+}
+
+// ─────────────────────────────────────────────
+// PLAYGROUND SESSION
+// ─────────────────────────────────────────────
+
+model PlaygroundSession {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String?
+  config      Json     @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
